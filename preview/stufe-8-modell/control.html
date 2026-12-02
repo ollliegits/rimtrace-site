@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#2a7a84" />
+    <link rel="icon" href="/rimtrace-site/preview/stufe-8-modell/favicon.svg" type="image/svg+xml" />
+    <title>RimTrace – Steuerung</title>
+    <script type="module" crossorigin src="/rimtrace-site/preview/stufe-8-modell/assets/control-Cdy5UyJH.js"></script>
+    <link rel="modulepreload" crossorigin href="/rimtrace-site/preview/stufe-8-modell/assets/core-F3koJGzG.js">
+    <link rel="modulepreload" crossorigin href="/rimtrace-site/preview/stufe-8-modell/assets/chart-47ubf1Wb.js">
+    <link rel="modulepreload" crossorigin href="/rimtrace-site/preview/stufe-8-modell/assets/qr-fDDOjD2Q.js">
+    <link rel="stylesheet" crossorigin href="/rimtrace-site/preview/stufe-8-modell/assets/chart-CnsZ1jie.css">
+    <link rel="stylesheet" crossorigin href="/rimtrace-site/preview/stufe-8-modell/assets/style-Caj5n51f.css">
+  </head>
+  <body class="control-page">
+    <header class="app-header">
+      <a class="brand" href="./" title="Zur Startseite"><img src="/rimtrace-site/preview/stufe-8-modell/favicon.svg" alt="" aria-hidden="true" /><span>RimTrace</span></a>
+      <span class="page-title">Steuerung</span>
+      <span class="spacer"></span>
+      <span class="status" id="linkStatus" data-state="idle" role="status"><span class="dot" aria-hidden="true"></span>Handy: <b id="link">nicht gekoppelt</b></span>
+      <span class="status" id="runStatus" data-state="idle" role="status"><span class="dot" aria-hidden="true"></span>Messung: <b id="runState">–</b></span>
+      <button id="openSettings" type="button" aria-haspopup="dialog">⚙ Einstellungen</button>
+    </header>
+
+    <nav class="steps" aria-label="Ablauf">
+      <ol>
+        <li id="step1"><a href="#pairing">Koppeln</a></li>
+        <li id="step2"><a href="#setup">Einrichten</a></li>
+        <li id="step3"><a href="#measure">Messen</a></li>
+        <li id="step4"><a href="#resultCard">Maßnahmen umsetzen</a></li>
+      </ol>
+      <p id="stepHint" class="step-hint" aria-live="polite"></p>
+    </nav>
+
+    <div id="warn" class="alert" role="alert" hidden></div>
+
+    <main class="layout">
+      <aside class="sidebar">
+        <section class="panel" aria-labelledby="statusTitle">
+          <div class="panel-head"><h2 id="statusTitle">Status</h2><span class="spacer"></span><button id="relink" type="button" hidden>Neu koppeln</button></div>
+          <dl class="kv" id="statusList"></dl>
+        </section>
+        <section class="panel" aria-labelledby="cfgTitle">
+          <div class="panel-head"><h2 id="cfgTitle">Laufrad</h2><span class="spacer"></span><button id="editSettings" type="button" aria-haspopup="dialog">Ändern …</button></div>
+          <dl class="kv cfg-dl" id="cfgSummary"></dl>
+          <p id="cfgMsg" class="hint" aria-live="polite"></p>
+        </section>
+      </aside>
+
+      <div class="content">
+        <section class="panel" id="pairing" aria-labelledby="pairTitle">
+          <div class="panel-head"><h2 id="pairTitle"><span class="num">1 ·</span> Handy koppeln</h2></div>
+          <p class="muted">Handy und Notebook müssen im selben WLAN sein. Die Webcam wird freigegeben, damit sie den Antwort-QR des Handys lesen kann (und der Browser echte Adressen verwendet).</p>
+          <div class="row"><button id="pair" class="primary big" type="button">Kopplung starten</button> <span id="pairMsg" class="muted" aria-live="polite"></span></div>
+          <div class="grid" id="pairBox" hidden>
+            <div class="card">
+              <h3>A · Am Handy (Seite „Kamera“) diesen QR-Code scannen</h3>
+              <canvas id="offerQr" class="qr"></canvas>
+              <p id="offerInfo" class="hint"></p>
+              <details class="more"><summary>Code als Text</summary><textarea id="offerOut" rows="3" readonly aria-label="Offer-Code"></textarea></details>
+            </div>
+            <div class="card">
+              <h3>B · Antwort-QR des Handys vor die Webcam halten</h3>
+              <video id="cam" playsinline muted style="width: 300px; max-width: 100%; border-radius: 6px; background: #0d1619"></video>
+              <label class="field">oder Antwort-Code einfügen
+                <textarea id="answerIn" rows="3" spellcheck="false" placeholder="Antwort-Code vom Handy"></textarea>
+              </label>
+              <p><button id="answerApply" type="button">Antwort übernehmen</button></p>
+            </div>
+          </div>
+        </section>
+
+        <details class="panel" id="setup" open>
+          <summary><h2><span class="num">2 ·</span> Einrichten: Standbild und Messbereiche</h2></summary>
+          <ol class="checklist" id="checklist" aria-label="Einrichtung">
+            <li id="ck1" data-state="open">
+              <span class="ck-mark" aria-hidden="true"></span>
+              <div class="ck-body"><b>1 · Laufrad prüfen und an die Kamera senden</b><span class="ck-text" id="ck1Text"></span></div>
+              <button id="ck1Btn" type="button" class="primary">Laufrad senden</button>
+            </li>
+            <li id="ck2" data-state="open">
+              <span class="ck-mark" aria-hidden="true"></span>
+              <div class="ck-body"><b>2 · Standbild vom Handy holen</b><span class="ck-text" id="ck2Text"></span></div>
+              <button id="snap" type="button" class="primary">📷 Standbild holen</button>
+            </li>
+            <li id="ck3" data-state="open">
+              <span class="ck-mark" aria-hidden="true"></span>
+              <div class="ck-body"><b>3 · Messbereiche einrichten und prüfen</b><span class="ck-text" id="ck3Text"></span></div>
+              <button id="probeBtn" type="button">Einrichtung prüfen</button>
+            </li>
+            <li id="ck4" data-state="open">
+              <span class="ck-mark" aria-hidden="true"></span>
+              <div class="ck-body"><b>4 · Bereit zur Messung</b><span class="ck-text" id="ck4Text"></span></div>
+              <button id="ck4Btn" type="button" class="primary big">▶ Start</button>
+            </li>
+          </ol>
+          <span id="snapMsg" class="muted" aria-live="polite"></span>
+          <div id="snapWrap">
+            <div id="snapEmpty" class="empty">Noch kein Standbild. Nach der Kopplung „Standbild vom Handy holen“ wählen.</div>
+            <canvas id="snapView" hidden aria-label="Standbild mit Messbereichen"></canvas>
+            <div class="legend" id="snapLegend" hidden aria-hidden="true">
+              <div><i style="background: #ff4c4c"></i>Ausschnitt</div>
+              <div><i style="background: #ffe066"></i>Felge</div>
+              <div><i style="background: #6fe39a"></i>Referenz</div>
+              <div><i style="background: #4cc2ff"></i>Bettstreifen</div>
+            </div>
+          </div>
+          <ul id="probeList" class="probe-list" aria-label="Ergebnis der Einrichtungsprüfung" hidden></ul>
+          <div class="row"><button id="spinBtn" type="button">↻ Probedrehung (eine Runde)</button> <span id="spinMsg" class="muted" aria-live="polite"></span></div>
+          <ul id="spinOut" class="probe-list" aria-label="Ergebnis der Probedrehung" hidden></ul>
+          <div id="guided" hidden>
+            <h3>Einrichtung nach Standbildern</h3>
+            <p class="hint">Aus der Probedrehung stammen Standbilder mit den Extremen der Felge. Auf jedem Bild vier Dinge zeichnen (Punkte anklicken, Lage ungefähr genügt, die Linien rasten auf die nächste Kante ein). Die Rechtecke werden daraus berechnet.</p>
+            <div class="row" id="guidedTabs" role="tablist" aria-label="Standbilder"></div>
+            <div class="row" id="guidedTools" role="group" aria-label="Werkzeug"></div>
+            <p id="guidedHint" class="muted" aria-live="polite"></p>
+            <canvas id="guideView" aria-label="Standbild der Probedrehung zum Einzeichnen"></canvas>
+            <div class="row">
+              <button id="guidedUndo" type="button">Letzten Punkt entfernen</button>
+              <button id="guidedClear" type="button">Linie dieses Werkzeugs löschen</button>
+              <button id="guidedApply" type="button" class="primary">Rechtecke berechnen und übernehmen</button>
+            </div>
+            <ul id="guidedOut" class="probe-list" hidden></ul>
+          </div>
+          <p class="hint">Rahmen mit der Maus anpassen: Ecken ziehen ändert die Größe, im Rahmen ziehen verschiebt ihn. Änderungen werden sofort übernommen und ans Handy gesendet. Feineinstellung als Zahlen unter ⚙ Einstellungen.</p>
+        </details>
+
+        <section class="panel" id="measure" aria-labelledby="measureTitle">
+          <div class="panel-head"><h2 id="measureTitle"><span class="num">3 ·</span> Messen</h2></div>
+          <div class="row">
+            <button id="start" class="primary big" type="button">▶ Start</button>
+            <button id="stop" class="big" type="button">■ Stopp</button>
+            <span id="runMsg" class="muted" aria-live="polite"></span>
+          </div>
+          <ol class="howto">
+            <li>Rad kurz vor dem Ventilloch ansetzen, Start drücken.</li>
+            <li>Gleichmäßig und nicht zu schnell mindestens <b>2 volle Runden</b> drehen (beide Richtungen erlaubt).</li>
+            <li>Kurz nach dem Ventilloch Stopp drücken.</li>
+          </ol>
+          <div class="live-big" id="liveBig" aria-live="off"></div>
+          <div id="liveWarn" class="callout warn" role="status" hidden></div>
+        </section>
+
+        <section class="panel" id="resultCard" aria-labelledby="resultTitle">
+          <div class="panel-head"><h2 id="resultTitle"><span class="num">4 ·</span> Ergebnis und Maßnahmen</h2><span id="resultAge" class="hint"></span></div>
+          <div id="resultEmpty" class="empty">Noch kein Ergebnis. Nach dem Stopp erscheinen hier die Maßnahmen je Speiche und die Diagramme.</div>
+          <div id="resultBody" hidden>
+            <div id="check" aria-live="polite"></div>
+            <p class="rule" id="countRule">Zählung: <b>Speiche 1</b> ist die erste Speiche nach dem Ventilloch in Fahrtrichtung; durchgehend über beide Seiten. <b>AS</b> = Antriebsseite, <b>BS</b> = Bremsscheibenseite.</p>
+            <ol id="actions" class="actions-list" aria-label="Maßnahmen"></ol>
+            <p id="planInfo" class="hint"></p>
+            <div id="squeeze" class="callout warn" hidden>
+              <h3 class="xl">Drücke das Rad beidseitig ab</h3>
+              <p id="squeezeWhy"></p>
+              <p>Rad aus dem Rahmen nehmen bzw. abstützen, die Felge rundum in mehreren Positionen von beiden Seiten kräftig zur Nabe hin drücken, Rad wieder einsetzen.</p>
+              <label class="field">Notiz
+                <input id="squeezeNote" type="text" autocomplete="off" />
+              </label>
+              <div class="row">
+                <button id="squeezeDone" class="primary xl" type="button">Abgedrückt – nächste Messung</button>
+                <button id="squeezeSkip" type="button">Abdrücken überspringen</button>
+              </div>
+            </div>
+            <div id="actionsBlock">
+            <p id="learnInfo" class="hint" aria-live="polite"></p>
+            <label class="field">Notiz zu den umgesetzten Anweisungen (Abweichungen, Auffälligkeiten)
+              <input id="passNote" type="text" autocomplete="off" />
+            </label>
+            <p class="hint">Für die Auswertung: nach jeder Messung umgesetzte Anweisungen bestätigen, Abweichungen im Textfeld notieren, nicht ungefragt abdrücken.</p>
+            <div class="next">
+              <button id="next" class="primary xl" type="button">✓ Alles umgesetzt – nächste Messung</button>
+              <span id="nextMsg" class="muted" aria-live="polite"></span>
+            </div>
+            </div>
+            <div class="grid">
+              <div class="chart"><h3>Seitenschlag (mm) je Speiche</h3><div id="chartLat"></div></div>
+              <div class="chart"><h3>Höhenschlag (mm) je Speiche</h3><div id="chartH"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="logPanel" aria-labelledby="logTitle">
+          <div class="panel-head"><h2 id="logTitle">Sitzungsprotokoll</h2><span id="logInfo" class="hint"></span></div>
+          <p class="hint">Je Durchgang gespeichert (nur in diesem Browser): Messung, Maßnahmen, Modellwerte, Bestätigung mit Notiz, Lernergebnis. Übersteht Neuladen und Neukoppeln.</p>
+          <div class="row">
+            <button id="logExport" type="button">Protokoll exportieren</button>
+            <button id="logCopy" type="button">In Zwischenablage kopieren</button>
+            <button id="logNew" type="button">Neue Sitzung</button>
+            <span id="logMsg" class="muted" aria-live="polite"></span>
+          </div>
+        </section>
+
+        <details class="panel" id="diag">
+          <summary><h2>Diagnose und Rohdaten</h2></summary>
+          <div class="row"><button id="copyResult" type="button">Ergebnis als Text kopieren</button> <span id="copyMsg" class="muted" aria-live="polite"></span></div>
+          <h3 style="margin-top: 10px">Live</h3>
+          <table><tbody id="live"></tbody></table>
+          <h3 style="margin-top: 10px">Letztes Ergebnis</h3>
+          <div id="debug" class="hint">–</div>
+        </details>
+      </div>
+    </main>
+
+    <dialog id="settings" aria-labelledby="settingsTitle">
+      <form method="dialog" id="settingsForm">
+        <h2 id="settingsTitle">Einstellungen</h2>
+        <fieldset>
+          <legend>Laufrad</legend>
+          <label class="field">Felgenaußenbreite (mm) – Pflicht
+            <input id="rimWidthMm" type="number" min="0" step="0.1" inputmode="decimal" required aria-describedby="rimHint" />
+            <span class="hint" id="rimHint">Mit dem Messschieber messen; bestimmt den Maßstab.</span>
+          </label>
+          <label class="field">Speichenzahl <input id="spokes" type="number" min="2" step="1" inputmode="numeric" /></label>
+          <label class="field">Nullpunkt
+            <select id="marker"><option value="ventil">Ventilloch</option><option value="aufkleber">Aufkleber (Testvideos)</option></select>
+          </label>
+          <label class="field">Speiche 1 liegt auf der
+            <select id="spoke1Side"><option value="antrieb">Antriebsseite</option><option value="bremse">Bremsscheibenseite</option></select>
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>Zentriermodell (Wirkung einer Nippeldrehung)</legend>
+          <label class="field">Flanschabstand (mm) – Pflicht für Maßnahmen
+            <input id="flangeGapMm" type="number" min="0" step="0.5" inputmode="decimal" aria-describedby="flangeHint" />
+            <span class="hint" id="flangeHint">Abstand der Mitten beider Nabenflansche (Speichenlöcher), mit Messschieber. Ohne Wert gibt es keine Maßnahmen.</span>
+          </label>
+          <label class="field">Gewindesteigung (mm je Umdrehung)
+            <input id="threadPitchMm" type="number" min="0" step="0.01" inputmode="decimal" aria-describedby="pitchHint" />
+            <span class="hint" id="pitchHint">Speichengewinde M2 / 14G: ca. 0,45 (gemessen 0,44).</span>
+          </label>
+          <label class="field">Speichenlänge (mm)
+            <input id="spokeLengthMm" type="number" min="0" step="1" inputmode="decimal" />
+            <span class="hint">Mittlere Speichenlänge; Standard 265 (26″).</span>
+          </label>
+          <label class="field">Wirkungsgrad η
+            <input id="eta" type="number" min="0.1" max="1.2" step="0.05" inputmode="decimal" aria-describedby="etaHint" />
+            <span class="hint" id="etaHint">Anteil der rechnerischen Wirkung, der an der Felge ankommt (Reibung, Nachgiebigkeit). Startwert 0,5.</span>
+          </label>
+          <label class="field">Wirkung
+            <select id="etaMode"><option value="lernend">lernend (η aus Folgemessungen)</option><option value="manuell">manuell (η bleibt fest)</option></select>
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>Kamerabild</legend>
+          <label class="field">Referenz steht auf der
+            <select id="referenceSide"><option value="antrieb">Antriebsseite</option><option value="bremse">Bremsscheibenseite</option></select>
+          </label>
+          <label class="field">Felgenbett läuft bei Vorwärtsdrehen
+            <select id="travel"><option value="down">nach unten</option><option value="up">nach oben</option></select>
+          </label>
+          <label class="field">Bild drehen (Grad, im Uhrzeigersinn)
+            <select id="rotate"><option>0</option><option>90</option><option>180</option><option>270</option></select>
+          </label>
+          <label class="field check"><input id="mirror" type="checkbox" /> Bild spiegeln</label>
+        </fieldset>
+        <fieldset>
+          <legend>Toleranz (Abbruchkriterium)</legend>
+          <label class="field">Seitenschlag ± (mm) <input id="toleranceLateralMm" type="number" min="0" step="0.05" inputmode="decimal" /></label>
+          <label class="field">Höhenschlag ± (mm) <input id="toleranceHeightMm" type="number" min="0" step="0.05" inputmode="decimal" /></label>
+        </fieldset>
+        <details class="more">
+          <summary>Messbereiche als Zahlen (JSON, Pixel im gedrehten Bild) – Feineinstellung</summary>
+          <textarea id="areas" rows="14" spellcheck="false" aria-label="Messbereiche als JSON"></textarea>
+        </details>
+        <div class="actions">
+          <span id="cfgDlgMsg" class="msg hint" aria-live="polite"></span>
+          <button id="defaults" type="button">Standardbereiche</button>
+          <button id="cancelSettings" type="button">Abbrechen</button>
+          <button id="apply" class="primary" type="button">Übernehmen und senden</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
