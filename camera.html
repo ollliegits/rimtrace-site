@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2a7a84" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="icon" href="/rimtrace-site/favicon.svg" type="image/svg+xml" />
+    <title>RimTrace – Kamera</title>
+    <script type="module" crossorigin src="/rimtrace-site/assets/camera-CHH7eI9p.js"></script>
+    <link rel="modulepreload" crossorigin href="/rimtrace-site/assets/core-dMqJUNeG.js">
+    <link rel="modulepreload" crossorigin href="/rimtrace-site/assets/qr-g3JYUHMb.js">
+    <link rel="stylesheet" crossorigin href="/rimtrace-site/assets/style-BqFM5WxK.css">
+  </head>
+  <body class="camera-page">
+    <header class="app-header">
+      <a class="brand" href="./" title="Zur Startseite"><img src="/rimtrace-site/favicon.svg" alt="" aria-hidden="true" /><span>RimTrace</span></a>
+      <span class="page-title">Kamera</span>
+      <span class="spacer"></span>
+      <span class="status" id="linkStatus" data-state="idle"><span class="dot" aria-hidden="true"></span><b id="link">nicht gekoppelt</b></span>
+    </header>
+    <div id="warn" class="alert" role="alert" hidden></div>
+    <main class="stack">
+      <section class="hero" id="hero" data-state="idle" aria-live="polite">
+        <div class="state" id="heroState">Kamera aus</div>
+        <p id="heroHint">Kamera starten, dann den QR-Code der Steuerung scannen.</p>
+      </section>
+
+      <section class="panel" id="camera" aria-labelledby="camTitle">
+        <h2 id="camTitle"><span class="num">1 ·</span> Kamera</h2>
+        <button id="camStart" class="primary big block" type="button">📷 Kamera starten</button>
+        <p id="camMsg" class="muted" aria-live="polite"></p>
+        <div id="preview"></div>
+      </section>
+
+      <section class="panel" id="micPanel" aria-labelledby="micTitle">
+        <h2 id="micTitle">Mikrofon (Speichenspannung)</h2>
+        <p class="muted">Nur für die Tonmessung („Spannung“ in der Steuerung): Speiche anzupfen, das Handy misst den Ton. Mikrofon hier einmal antippen und erlauben.</p>
+        <button id="micBtn" class="big block" type="button">🎤 Mikrofon aktivieren</button>
+        <p id="micMsg" class="muted" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" id="pairing" aria-labelledby="pairTitle">
+        <h2 id="pairTitle"><span class="num">2 ·</span> Mit der Steuerung koppeln</h2>
+        <p class="muted">Am Notebook die Steuerung öffnen und „Kopplung starten“ wählen. Dann hier den QR-Code vom Notebook-Bildschirm scannen.</p>
+        <div class="row">
+          <button id="scan" class="primary big block" type="button">QR-Code scannen</button>
+          <button id="relink" class="big block" type="button" hidden>Neu koppeln</button>
+        </div>
+        <details class="more" style="margin-top: 10px">
+          <summary>Code stattdessen einfügen</summary>
+          <textarea id="offerIn" rows="3" spellcheck="false" placeholder="Offer-Code der Steuerung" aria-label="Offer-Code der Steuerung"></textarea>
+          <p><button id="offerApply" class="big" type="button">Offer übernehmen</button></p>
+        </details>
+        <div id="answerBox" hidden>
+          <h3 style="margin-top: 12px">Diesen Antwort-QR vor die Webcam des Notebooks halten</h3>
+          <canvas id="answerQr" class="qr"></canvas>
+          <p id="answerInfo" class="hint"></p>
+          <details class="more"><summary>Antwort als Text</summary><textarea id="answerOut" rows="3" readonly aria-label="Antwort-Code"></textarea></details>
+        </div>
+      </section>
+
+      <section class="panel" id="rawRec" aria-labelledby="recTitle">
+        <h2 id="recTitle">Rohvideo aufzeichnen</h2>
+        <p class="muted">Vollbild mit den Kameraeinstellungen der Messung, dazu eine JSON-Datei mit Konfiguration, Messbereichen und Bildrate. Nicht während der Messung.</p>
+        <label class="field">Lichtsituation
+          <select id="recLight"><option>Tag</option><option>Kunstlicht</option><option>Dämmerung</option></select>
+        </label>
+        <button id="recBtn" class="big block" type="button" disabled>● Aufnahme starten</button>
+        <p id="recMsg" class="muted" aria-live="polite"></p>
+        <div id="recOut" class="row" hidden>
+          <button id="recShare" class="primary big block" type="button" hidden>Teilen / Sichern</button>
+          <button id="recVideo" class="big block" type="button">Video laden</button>
+          <button id="recJson" class="big block" type="button">JSON laden</button>
+        </div>
+      </section>
+
+      <details class="panel" id="diag">
+        <summary><h2>Diagnose</h2></summary>
+        <table><tbody id="diagRows"></tbody></table>
+      </details>
+    </main>
+  </body>
+</html>
